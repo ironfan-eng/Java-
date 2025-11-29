@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.snackmall.mapper.ProductMapper">
+
+    <resultMap id="ProductResultMap" type="com.snackmall.entity.Product">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="price" column="price" />
+        <result property="stock" column="stock" />
+        <result property="imageUrl" column="image_url" />
+        <result property="description" column="description" />
+        <result property="categoryId" column="category_id" />
+        <result property="isOnSale" column="is_on_sale" />
+        <result property="sales" column="sales" />
+        <result property="createTime" column="create_time" />
+    </resultMap>
+
+    <select id="findById" parameterType="long" resultMap="ProductResultMap">
+        SELECT * FROM product WHERE id = #{id}
+    </select>
+
+    <select id="findByCondition" resultMap="ProductResultMap">
+        SELECT * FROM product
+        WHERE 1 = 1
+        <if test="categoryId != null">
+            AND category_id = #{categoryId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="isOnSale != null">
+            AND is_on_sale = #{isOnSale}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="findAll" resultMap="ProductResultMap">
+        SELECT * FROM product ORDER BY create_time DESC
+    </select>
+
+    <insert id="insert" parameterType="com.snackmall.entity.Product" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO product(name, price, stock, image_url, description, category_id, is_on_sale, sales, create_time)
+        VALUES(#{name}, #{price}, #{stock}, #{imageUrl}, #{description}, #{categoryId}, #{isOnSale}, #{sales}, #{createTime})
+    </insert>
+
+    <update id="update" parameterType="com.snackmall.entity.Product">
+        UPDATE product
+        SET name = #{name},
+            price = #{price},
+            stock = #{stock},
+            image_url = #{imageUrl},
+            description = #{description},
+            category_id = #{categoryId},
+            is_on_sale = #{isOnSale}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="long">
+        DELETE FROM product WHERE id = #{id}
+    </delete>
+
+    <update id="updateOnSale">
+        UPDATE product
+        SET is_on_sale = #{isOnSale}
+        WHERE id = #{id}
+    </update>
+
+    <update id="decreaseStockAndIncreaseSales">
+        UPDATE product
+        SET stock = stock - #{quantity},
+            sales = sales + #{quantity}
+        WHERE id = #{id} AND stock &gt;= #{quantity}
+    </update>
+
+    <update id="increaseStockAndDecreaseSales">
+        UPDATE product
+        SET stock = stock + #{quantity},
+            sales = CASE WHEN sales &gt;= #{quantity} THEN sales - #{quantity} ELSE 0 END
+        WHERE id = #{id}
+    </update>
+
+    <select id="findHotProducts" parameterType="int" resultMap="ProductResultMap">
+        SELECT * FROM product ORDER BY sales DESC LIMIT #{limit}
+    </select>
+
+</mapper>

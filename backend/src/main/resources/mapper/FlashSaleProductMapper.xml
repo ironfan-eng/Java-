@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.snackmall.mapper.FlashSaleProductMapper">
+
+    <select id="findActiveFlashSales" resultType="FlashSaleProduct">
+        SELECT * FROM flash_sale_product
+        WHERE status = 1 AND NOW() BETWEEN start_time AND end_time
+        ORDER BY start_time
+    </select>
+
+    <select id="findAll" resultType="FlashSaleProduct">
+        SELECT * FROM flash_sale_product
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="findById" resultType="FlashSaleProduct">
+        SELECT * FROM flash_sale_product WHERE id = #{id}
+    </select>
+
+    <select id="findByProductId" resultType="FlashSaleProduct">
+        SELECT * FROM flash_sale_product 
+        WHERE product_id = #{productId} 
+        AND status = 1 
+        AND NOW() BETWEEN start_time AND end_time
+        LIMIT 1
+    </select>
+
+    <update id="decreaseStock">
+        UPDATE flash_sale_product
+        SET stock = stock - #{quantity}
+        WHERE id = #{id} AND stock >= #{quantity}
+    </update>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO flash_sale_product (product_id, sale_price, stock, start_time, end_time, status)
+        VALUES (#{productId}, #{salePrice}, #{stock}, #{startTime}, #{endTime}, #{status})
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE flash_sale_product SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM flash_sale_product WHERE id = #{id}
+    </delete>
+
+</mapper>

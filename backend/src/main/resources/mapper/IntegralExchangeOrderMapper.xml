@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.snackmall.mapper.IntegralExchangeOrderMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO integral_exchange_order (user_id, order_no, product_id, product_name, image_url, 
+                                              integral_cost, quantity, status)
+        VALUES (#{userId}, #{orderNo}, #{productId}, #{productName}, #{imageUrl}, 
+                #{integralCost}, #{quantity}, #{status})
+    </insert>
+
+    <select id="findByUserId" resultType="IntegralExchangeOrder">
+        SELECT * FROM integral_exchange_order 
+        WHERE user_id = #{userId} 
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="findById" resultType="IntegralExchangeOrder">
+        SELECT * FROM integral_exchange_order WHERE id = #{id}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE integral_exchange_order SET status = #{status} WHERE id = #{id}
+    </update>
+
+</mapper>
